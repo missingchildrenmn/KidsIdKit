@@ -25,6 +25,7 @@
         <PackageReference Include="itext.bouncy-castle-adapter" Version="9.6.0" />
         <PackageReference Include="Microsoft.AspNetCore.Components.QuickGrid" Version="10.0.5" />
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.5" />
+        <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
         <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.5" />
         <PackageReference Include="DartSassBuilder" Version="1.1.0" Condition="'$(CI)' != 'true'" />
     </ItemGroup>

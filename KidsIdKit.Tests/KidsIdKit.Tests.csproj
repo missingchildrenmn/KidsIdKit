@@ -15,7 +15,9 @@
 	</ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="bunit" Version="1.34.0" />
+    <PackageReference Include="AngleSharp" Version="1.5.0" />
+    <PackageReference Include="bunit" Version="1.40.0" />
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="coverlet.collector" Version="6.0.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
