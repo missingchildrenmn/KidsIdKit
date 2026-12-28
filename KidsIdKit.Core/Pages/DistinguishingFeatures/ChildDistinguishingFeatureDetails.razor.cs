@@ -14,7 +14,7 @@ public partial class ChildDistinguishingFeatureDetails : EditablePageBase<Data.D
     [Parameter] public int ChildId { get; set; }
     [Parameter] public int FeatureId { get; set; }
 
-    readonly string PageTitle = "Distinguishing Feature (birthmark, scar, etc.)";
+    readonly string PageTitle = "Distinguishing Feature (birthmark, moles, scars - self-harm and otherwise, etc.)";
     KidsIdKit.Core.Data.ChildDetails? CurrentChild;
     //DistinguishingFeature? DistinguishingFeature;
     private bool SelectingImage;
