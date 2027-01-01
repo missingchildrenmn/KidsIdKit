@@ -68,6 +68,30 @@ else
                             }
                         </svg>
                     </div>
+                    <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
+                        <strong>Left side</strong>
+                        <svg viewBox="0 0 120 240" role="group" aria-label="Left side of body; select a location" style="display: block; width: 100%; height: auto; touch-action: manipulation;">
+                            <path d="M52 13 Q40 17 42 32 L47 39 L45 47 L51 51 L52 59 Q43 62 39 72 L40 110 Q42 119 51 122 L50 154 L44 206 Q43 215 51 216 L57 214 L63 164 L67 164 L72 214 Q80 218 83 211 L81 157 L77 119 Q84 111 82 92 L79 66 Q74 57 64 54 L66 43 Q74 36 70 23 Q67 14 52 13 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
+                            @foreach (var location in LeftSideBodyLocations)
+                            {
+                                <circle cx="@location.X" cy="@location.Y" r="8" fill="@(editingObject.BodyLocation == location.Name ? "#70af6d" : "#ffffff")" stroke="#145c6c" stroke-width="2" role="button" tabindex="0" aria-label="@location.Name" aria-pressed="@(editingObject.BodyLocation == location.Name)" @onclick="() => SelectBodyLocation(location.Name)" @onkeydown="args => SelectBodyLocationOnKeyDown(args, location.Name)">
+                                    <title>@location.Name</title>
+                                </circle>
+                            }
+                        </svg>
+                    </div>
+                    <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
+                        <strong>Right side</strong>
+                        <svg viewBox="0 0 120 240" role="group" aria-label="Right side of body; select a location" style="display: block; width: 100%; height: auto; touch-action: manipulation;">
+                            <path d="M68 13 Q80 17 78 32 L73 39 L75 47 L69 51 L68 59 Q77 62 81 72 L80 110 Q78 119 69 122 L70 154 L76 206 Q77 215 69 216 L63 214 L57 164 L53 164 L48 214 Q40 218 37 211 L39 157 L43 119 Q36 111 38 92 L41 66 Q46 57 56 54 L54 43 Q46 36 50 23 Q53 14 68 13 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
+                            @foreach (var location in RightSideBodyLocations)
+                            {
+                                <circle cx="@location.X" cy="@location.Y" r="8" fill="@(editingObject.BodyLocation == location.Name ? "#70af6d" : "#ffffff")" stroke="#145c6c" stroke-width="2" role="button" tabindex="0" aria-label="@location.Name" aria-pressed="@(editingObject.BodyLocation == location.Name)" @onclick="() => SelectBodyLocation(location.Name)" @onkeydown="args => SelectBodyLocationOnKeyDown(args, location.Name)">
+                                    <title>@location.Name</title>
+                                </circle>
+                            }
+                        </svg>
+                    </div>
                 </div>
                 <p aria-live="polite">Selected location: @(string.IsNullOrWhiteSpace(editingObject.BodyLocation) ? "None" : editingObject.BodyLocation)</p>
                 @if (!string.IsNullOrWhiteSpace(editingObject.BodyLocation))

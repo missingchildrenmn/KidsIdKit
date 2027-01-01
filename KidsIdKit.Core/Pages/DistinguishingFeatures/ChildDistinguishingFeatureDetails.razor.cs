@@ -57,6 +57,40 @@ public partial class ChildDistinguishingFeatureDetails : EditablePageBase<Data.D
         ("Back left heel", 45, 212)
     };
 
+    private static readonly (string Name, int X, int Y)[] LeftSideBodyLocations =
+    {
+        ("Left side of head", 52, 25),
+        ("Left side of neck", 54, 45),
+        ("Left shoulder", 58, 55),
+        ("Left upper arm", 74, 69),
+        ("Left forearm", 82, 87),
+        ("Left hand", 88, 104),
+        ("Left side of chest", 55, 72),
+        ("Left side of abdomen", 55, 101),
+        ("Left hip", 56, 122),
+        ("Left thigh", 60, 145),
+        ("Left knee", 61, 166),
+        ("Left lower leg", 62, 192),
+        ("Left foot", 70, 216)
+    };
+
+    private static readonly (string Name, int X, int Y)[] RightSideBodyLocations =
+    {
+        ("Right side of head", 68, 25),
+        ("Right side of neck", 66, 45),
+        ("Right shoulder", 62, 55),
+        ("Right upper arm", 46, 69),
+        ("Right forearm", 38, 87),
+        ("Right hand", 32, 104),
+        ("Right side of chest", 65, 72),
+        ("Right side of abdomen", 65, 101),
+        ("Right hip", 64, 122),
+        ("Right thigh", 60, 145),
+        ("Right knee", 59, 166),
+        ("Right lower leg", 58, 192),
+        ("Right foot", 50, 216)
+    };
+
     [Inject] private IFamilyStateService FamilyState { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
 
