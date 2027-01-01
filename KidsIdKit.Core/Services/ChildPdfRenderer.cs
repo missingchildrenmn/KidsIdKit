@@ -141,14 +141,57 @@ public class ChildPdfRenderer : IChildPdfRenderer
             return;
         }
 
-        var table = CreateTable(new float[] { 3f, 7f }, boldFont, "Description", "Photo");
+        var table = CreateTable(
+            new float[] { 3f, 2.2f, 2.3f, 1.8f, 3.7f },
+            boldFont,
+            "Description", "View", "Location", "Diagram", "Photo");
+        var pdf = document.GetPdfDocument();
         foreach (var feature in child.DistinguishingFeatures)
         {
             table.AddCell(CreateTextCell(feature.Description ?? NotSpecified));
+            table.AddCell(CreateTextCell(feature.GetBodyLocationViewDisplay() ?? NotSpecified));
+            table.AddCell(CreateTextCell(feature.GetBodyLocationDisplay() ?? NotSpecified));
+
+            var diagram = CreateBodyLocationDiagram(pdf, feature);
+            table.AddCell(diagram != null
+                ? new Cell().Add(new Image(diagram).ScaleToFit(42f, 84f).SetHorizontalAlignment(HorizontalAlignment.CENTER))
+                : CreateTextCell(NotSpecified));
+
             var photo = TryCreateImage(feature.Photo?.ImageSource);
             table.AddCell(photo != null ? new Cell().Add(photo) : CreateTextCell(NotSpecified));
         }
         document.Add(table);
+    }
+
+    private static PdfFormXObject? CreateBodyLocationDiagram(PdfDocument pdf, DistinguishingFeature feature)
+    {
+        if (feature.BodyLocationX is not double x || !double.IsFinite(x) ||
+            feature.BodyLocationY is not double y || !double.IsFinite(y))
+        {
+            return null;
+        }
+
+        var view = feature.GetBodyLocationViewDisplay();
+        var body = view switch
+        {
+            "Front view" => "<circle cx=\"60\" cy=\"24\" r=\"12\" /><path d=\"M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z\" />",
+            "Back view" => "<circle cx=\"60\" cy=\"24\" r=\"12\" /><path d=\"M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z\" />",
+            "Left side view" => "<path d=\"M52 13 Q40 17 42 32 L47 39 L45 47 L51 51 L52 59 Q43 62 39 72 L40 110 Q42 119 51 122 L50 154 L44 206 Q43 215 51 216 L57 214 L63 164 L67 164 L72 214 Q80 218 83 211 L81 157 L77 119 Q84 111 82 92 L79 66 Q74 57 64 54 L66 43 Q74 36 70 23 Q67 14 52 13 Z\" />",
+            "Right side view" => "<path d=\"M68 13 Q80 17 78 32 L73 39 L75 47 L69 51 L68 59 Q77 62 81 72 L80 110 Q78 119 69 122 L70 154 L76 206 Q77 215 69 216 L63 214 L57 164 L53 164 L48 214 Q40 218 37 211 L39 157 L43 119 Q36 111 38 92 L41 66 Q46 57 56 54 L54 43 Q46 36 50 23 Q53 14 68 13 Z\" />",
+            _ => null
+        };
+
+        if (body == null)
+        {
+            return null;
+        }
+
+        var markerX = (Math.Clamp(x, 0d, 1d) * 120d).ToString("0.###", CultureInfo.InvariantCulture);
+        var markerY = (Math.Clamp(y, 0d, 1d) * 240d).ToString("0.###", CultureInfo.InvariantCulture);
+        var svg = $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"240\" viewBox=\"0 0 120 240\">" +
+            $"<g fill=\"#e9ecef\" stroke=\"#495057\" stroke-width=\"2\" stroke-linejoin=\"round\">{body}</g>" +
+            $"<circle cx=\"{markerX}\" cy=\"{markerY}\" r=\"5\" fill=\"#df8319\" stroke=\"#212121\" stroke-width=\"2\" /></svg>";
+        return SvgConverter.ConvertToXObject(svg, pdf);
     }
 
     private static void AddFamilyMembers(Document document, Child child, PdfFont boldFont)

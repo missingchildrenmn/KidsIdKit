@@ -117,8 +117,10 @@ jobs:
       - name: 🔨 Select Xcode version
         run: sudo xcode-select -s ${{ vars.XCODE_VERSION }}
 
-      - name: 🔨 Ensure iOS is installed
-        run: xcodebuild -downloadPlatform iOS
+      - name: 🔨 Verify Xcode and iOS SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Build Fix for MAUI bug in GitHub Actions
         run: |
@@ -145,5 +147,7 @@ jobs:
       - name: Build Android project 🔨
         run: dotnet build $MobileProjectFile -f net10.0-android --configuration $BuildConfiguration --no-restore
 
+      # Simulator builds do not need signing; skip it to avoid signing the Hot Reload dylib.
+      # Limit linking to SDK frameworks because the runner Xcode SDK can lag the Microsoft.iOS workload.
       - name: Build iOS project 🔨
-        run: dotnet build $MobileProjectFile -f net10.0-ios --configuration $BuildConfiguration --no-restore 
+        run: dotnet build $MobileProjectFile -f net10.0-ios --configuration $BuildConfiguration --no-restore -p:MtouchLink=SdkOnly -p:EnableCodeSigning=false
