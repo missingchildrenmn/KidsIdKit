@@ -117,8 +117,10 @@ jobs:
       - name: 🔨 Select Xcode version
         run: sudo xcode-select -s ${{ vars.XCODE_VERSION }}
 
-      - name: 🔨 Ensure iOS is installed
-        run: xcodebuild -downloadPlatform iOS
+      - name: 🔨 Verify Xcode and iOS SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Build Fix for MAUI bug in GitHub Actions
         run: |
