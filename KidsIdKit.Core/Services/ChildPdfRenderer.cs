@@ -145,7 +145,7 @@ public class ChildPdfRenderer : IChildPdfRenderer
         foreach (var feature in child.DistinguishingFeatures)
         {
             table.AddCell(CreateTextCell(feature.Description ?? NotSpecified));
-            table.AddCell(CreateTextCell(feature.BodyLocation ?? NotSpecified));
+            table.AddCell(CreateTextCell(feature.GetBodyLocationDisplay() ?? NotSpecified));
             var photo = TryCreateImage(feature.Photo?.ImageSource);
             table.AddCell(photo != null ? new Cell().Add(photo) : CreateTextCell(NotSpecified));
         }

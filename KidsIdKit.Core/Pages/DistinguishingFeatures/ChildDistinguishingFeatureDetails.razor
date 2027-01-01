@@ -40,63 +40,84 @@ else
             </ion-grid>
             <section aria-labelledby="body-location-title" style="margin: 1rem 0;">
                 <h4 id="body-location-title">Body location (optional)</h4>
-                <p>Tap a marker to note where this feature is located. Left and right refer to the child's body.</p>
+                <p>Tap anywhere on a body shape to place the marker. Left and right refer to the child's body. On a keyboard, focus a view and use the arrow keys to position the marker.</p>
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;">
                     <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
                         <strong>Front</strong>
-                        <svg viewBox="0 0 120 240" role="group" aria-label="Front of body; select a location" style="display: block; width: 100%; height: auto; touch-action: manipulation;">
+                        <svg viewBox="0 0 120 240" role="group" aria-label="Front of body" style="display: block; width: 120px; height: 240px; margin: 0 auto; touch-action: manipulation;">
+                            <defs>
+                                <clipPath id="front-body-clip">
+                                    <circle cx="60" cy="24" r="12" />
+                                    <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" />
+                                </clipPath>
+                            </defs>
                             <circle cx="60" cy="24" r="12" fill="#e9ecef" stroke="#495057" stroke-width="2" />
                             <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
-                            @foreach (var location in FrontBodyLocations)
+                            <rect x="0" y="0" width="120" height="240" fill="transparent" clip-path="url(#front-body-clip)" pointer-events="all" role="button" tabindex="0" aria-label="Front view. Tap to place a marker; use arrow keys to position it." aria-pressed="@HasBodyLocationInView(editingObject, FrontBodyView)" @onpointerdown="args => SelectBodyLocation(args, FrontBodyView)" @onkeydown="args => AdjustBodyLocation(args, FrontBodyView)" />
+                            @if (HasBodyLocationInView(editingObject, FrontBodyView))
                             {
-                                <circle cx="@location.X" cy="@location.Y" r="8" fill="@(editingObject.BodyLocation == location.Name ? "#70af6d" : "#ffffff")" stroke="#145c6c" stroke-width="2" role="button" tabindex="0" aria-label="@location.Name" aria-pressed="@(editingObject.BodyLocation == location.Name)" @onclick="() => SelectBodyLocation(location.Name)" @onkeydown="args => SelectBodyLocationOnKeyDown(args, location.Name)">
-                                    <title>@location.Name</title>
-                                </circle>
+                                <circle cx="@GetBodyLocationX(editingObject)" cy="@GetBodyLocationY(editingObject)" r="5" fill="#df8319" stroke="#212121" stroke-width="2" pointer-events="none" />
                             }
                         </svg>
                     </div>
                     <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
                         <strong>Back</strong>
-                        <svg viewBox="0 0 120 240" role="group" aria-label="Back of body; select a location" style="display: block; width: 100%; height: auto; touch-action: manipulation;">
+                        <svg viewBox="0 0 120 240" role="group" aria-label="Back of body" style="display: block; width: 120px; height: 240px; margin: 0 auto; touch-action: manipulation;">
+                            <defs>
+                                <clipPath id="back-body-clip">
+                                    <circle cx="60" cy="24" r="12" />
+                                    <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" />
+                                </clipPath>
+                            </defs>
                             <circle cx="60" cy="24" r="12" fill="#e9ecef" stroke="#495057" stroke-width="2" />
                             <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
-                            @foreach (var location in BackBodyLocations)
+                            <rect x="0" y="0" width="120" height="240" fill="transparent" clip-path="url(#back-body-clip)" pointer-events="all" role="button" tabindex="0" aria-label="Back view. Tap to place a marker; use arrow keys to position it." aria-pressed="@HasBodyLocationInView(editingObject, BackBodyView)" @onpointerdown="args => SelectBodyLocation(args, BackBodyView)" @onkeydown="args => AdjustBodyLocation(args, BackBodyView)" />
+                            @if (HasBodyLocationInView(editingObject, BackBodyView))
                             {
-                                <circle cx="@location.X" cy="@location.Y" r="8" fill="@(editingObject.BodyLocation == location.Name ? "#70af6d" : "#ffffff")" stroke="#145c6c" stroke-width="2" role="button" tabindex="0" aria-label="@location.Name" aria-pressed="@(editingObject.BodyLocation == location.Name)" @onclick="() => SelectBodyLocation(location.Name)" @onkeydown="args => SelectBodyLocationOnKeyDown(args, location.Name)">
-                                    <title>@location.Name</title>
-                                </circle>
+                                <circle cx="@GetBodyLocationX(editingObject)" cy="@GetBodyLocationY(editingObject)" r="5" fill="#df8319" stroke="#212121" stroke-width="2" pointer-events="none" />
                             }
                         </svg>
                     </div>
                     <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
                         <strong>Left side</strong>
-                        <svg viewBox="0 0 120 240" role="group" aria-label="Left side of body; select a location" style="display: block; width: 100%; height: auto; touch-action: manipulation;">
+                        <svg viewBox="0 0 120 240" role="group" aria-label="Left side of body" style="display: block; width: 120px; height: 240px; margin: 0 auto; touch-action: manipulation;">
+                            <defs>
+                                <clipPath id="left-side-body-clip">
+                                    <path d="M52 13 Q40 17 42 32 L47 39 L45 47 L51 51 L52 59 Q43 62 39 72 L40 110 Q42 119 51 122 L50 154 L44 206 Q43 215 51 216 L57 214 L63 164 L67 164 L72 214 Q80 218 83 211 L81 157 L77 119 Q84 111 82 92 L79 66 Q74 57 64 54 L66 43 Q74 36 70 23 Q67 14 52 13 Z" />
+                                </clipPath>
+                            </defs>
                             <path d="M52 13 Q40 17 42 32 L47 39 L45 47 L51 51 L52 59 Q43 62 39 72 L40 110 Q42 119 51 122 L50 154 L44 206 Q43 215 51 216 L57 214 L63 164 L67 164 L72 214 Q80 218 83 211 L81 157 L77 119 Q84 111 82 92 L79 66 Q74 57 64 54 L66 43 Q74 36 70 23 Q67 14 52 13 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
-                            @foreach (var location in LeftSideBodyLocations)
+                            <rect x="0" y="0" width="120" height="240" fill="transparent" clip-path="url(#left-side-body-clip)" pointer-events="all" role="button" tabindex="0" aria-label="Left-side view. Tap to place a marker; use arrow keys to position it." aria-pressed="@HasBodyLocationInView(editingObject, LeftSideBodyView)" @onpointerdown="args => SelectBodyLocation(args, LeftSideBodyView)" @onkeydown="args => AdjustBodyLocation(args, LeftSideBodyView)" />
+                            @if (HasBodyLocationInView(editingObject, LeftSideBodyView))
                             {
-                                <circle cx="@location.X" cy="@location.Y" r="8" fill="@(editingObject.BodyLocation == location.Name ? "#70af6d" : "#ffffff")" stroke="#145c6c" stroke-width="2" role="button" tabindex="0" aria-label="@location.Name" aria-pressed="@(editingObject.BodyLocation == location.Name)" @onclick="() => SelectBodyLocation(location.Name)" @onkeydown="args => SelectBodyLocationOnKeyDown(args, location.Name)">
-                                    <title>@location.Name</title>
-                                </circle>
+                                <circle cx="@GetBodyLocationX(editingObject)" cy="@GetBodyLocationY(editingObject)" r="5" fill="#df8319" stroke="#212121" stroke-width="2" pointer-events="none" />
                             }
                         </svg>
                     </div>
                     <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
                         <strong>Right side</strong>
-                        <svg viewBox="0 0 120 240" role="group" aria-label="Right side of body; select a location" style="display: block; width: 100%; height: auto; touch-action: manipulation;">
+                        <svg viewBox="0 0 120 240" role="group" aria-label="Right side of body" style="display: block; width: 120px; height: 240px; margin: 0 auto; touch-action: manipulation;">
+                            <defs>
+                                <clipPath id="right-side-body-clip">
+                                    <path d="M68 13 Q80 17 78 32 L73 39 L75 47 L69 51 L68 59 Q77 62 81 72 L80 110 Q78 119 69 122 L70 154 L76 206 Q77 215 69 216 L63 214 L57 164 L53 164 L48 214 Q40 218 37 211 L39 157 L43 119 Q36 111 38 92 L41 66 Q46 57 56 54 L54 43 Q46 36 50 23 Q53 14 68 13 Z" />
+                                </clipPath>
+                            </defs>
                             <path d="M68 13 Q80 17 78 32 L73 39 L75 47 L69 51 L68 59 Q77 62 81 72 L80 110 Q78 119 69 122 L70 154 L76 206 Q77 215 69 216 L63 214 L57 164 L53 164 L48 214 Q40 218 37 211 L39 157 L43 119 Q36 111 38 92 L41 66 Q46 57 56 54 L54 43 Q46 36 50 23 Q53 14 68 13 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
-                            @foreach (var location in RightSideBodyLocations)
+                            <rect x="0" y="0" width="120" height="240" fill="transparent" clip-path="url(#right-side-body-clip)" pointer-events="all" role="button" tabindex="0" aria-label="Right-side view. Tap to place a marker; use arrow keys to position it." aria-pressed="@HasBodyLocationInView(editingObject, RightSideBodyView)" @onpointerdown="args => SelectBodyLocation(args, RightSideBodyView)" @onkeydown="args => AdjustBodyLocation(args, RightSideBodyView)" />
+                            @if (HasBodyLocationInView(editingObject, RightSideBodyView))
                             {
-                                <circle cx="@location.X" cy="@location.Y" r="8" fill="@(editingObject.BodyLocation == location.Name ? "#70af6d" : "#ffffff")" stroke="#145c6c" stroke-width="2" role="button" tabindex="0" aria-label="@location.Name" aria-pressed="@(editingObject.BodyLocation == location.Name)" @onclick="() => SelectBodyLocation(location.Name)" @onkeydown="args => SelectBodyLocationOnKeyDown(args, location.Name)">
-                                    <title>@location.Name</title>
-                                </circle>
+                                <circle cx="@GetBodyLocationX(editingObject)" cy="@GetBodyLocationY(editingObject)" r="5" fill="#df8319" stroke="#212121" stroke-width="2" pointer-events="none" />
                             }
                         </svg>
                     </div>
                 </div>
-                <p aria-live="polite">Selected location: @(string.IsNullOrWhiteSpace(editingObject.BodyLocation) ? "None" : editingObject.BodyLocation)</p>
-                @if (!string.IsNullOrWhiteSpace(editingObject.BodyLocation))
+                @{
+                    var bodyLocationDisplay = editingObject.GetBodyLocationDisplay();
+                }
+                <p aria-live="polite">Selected location: @(string.IsNullOrWhiteSpace(bodyLocationDisplay) ? "None" : bodyLocationDisplay)</p>
+                @if (!string.IsNullOrWhiteSpace(bodyLocationDisplay))
                 {
-                    <ion-button type="button" fill="clear" size="small" @onclick="() => editingObject.BodyLocation = null">Clear location</ion-button>
+                    <ion-button type="button" fill="clear" size="small" @onclick="ClearBodyLocation">Clear location</ion-button>
                 }
             </section>
             <PhotoPicker @bind-Photo="editingObject!.Photo"

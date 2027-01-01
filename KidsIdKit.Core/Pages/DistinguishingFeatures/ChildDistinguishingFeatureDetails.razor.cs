@@ -9,87 +9,12 @@ namespace KidsIdKit.Core.Pages.DistinguishingFeatures;
 
 public partial class ChildDistinguishingFeatureDetails : EditablePageBase<Data.DistinguishingFeature>
 {
-    private static readonly (string Name, int X, int Y)[] FrontBodyLocations =
-    {
-        ("Front of head", 60, 24),
-        ("Front of neck", 60, 43),
-        ("Front right shoulder", 43, 52),
-        ("Front left shoulder", 77, 52),
-        ("Front right upper arm", 34, 66),
-        ("Front left upper arm", 86, 66),
-        ("Front right forearm", 28, 83),
-        ("Front left forearm", 92, 83),
-        ("Front right hand", 24, 98),
-        ("Front left hand", 96, 98),
-        ("Front chest", 60, 65),
-        ("Front abdomen", 60, 91),
-        ("Front right thigh", 52, 132),
-        ("Front left thigh", 68, 132),
-        ("Front right knee", 49, 157),
-        ("Front left knee", 71, 157),
-        ("Front right lower leg", 47, 185),
-        ("Front left lower leg", 73, 185),
-        ("Front right foot", 45, 212),
-        ("Front left foot", 75, 212)
-    };
-
-    private static readonly (string Name, int X, int Y)[] BackBodyLocations =
-    {
-        ("Back of head", 60, 24),
-        ("Back of neck", 60, 43),
-        ("Back right shoulder", 77, 52),
-        ("Back left shoulder", 43, 52),
-        ("Back right upper arm", 86, 66),
-        ("Back left upper arm", 34, 66),
-        ("Back right forearm", 92, 83),
-        ("Back left forearm", 28, 83),
-        ("Back right hand", 96, 98),
-        ("Back left hand", 24, 98),
-        ("Upper back", 60, 65),
-        ("Lower back", 60, 91),
-        ("Back right thigh", 68, 132),
-        ("Back left thigh", 52, 132),
-        ("Back right knee", 71, 157),
-        ("Back left knee", 49, 157),
-        ("Back right calf", 73, 185),
-        ("Back left calf", 47, 185),
-        ("Back right heel", 75, 212),
-        ("Back left heel", 45, 212)
-    };
-
-    private static readonly (string Name, int X, int Y)[] LeftSideBodyLocations =
-    {
-        ("Left side of head", 52, 25),
-        ("Left side of neck", 54, 45),
-        ("Left shoulder", 58, 55),
-        ("Left upper arm", 74, 69),
-        ("Left forearm", 82, 87),
-        ("Left hand", 88, 104),
-        ("Left side of chest", 55, 72),
-        ("Left side of abdomen", 55, 101),
-        ("Left hip", 56, 122),
-        ("Left thigh", 60, 145),
-        ("Left knee", 61, 166),
-        ("Left lower leg", 62, 192),
-        ("Left foot", 70, 216)
-    };
-
-    private static readonly (string Name, int X, int Y)[] RightSideBodyLocations =
-    {
-        ("Right side of head", 68, 25),
-        ("Right side of neck", 66, 45),
-        ("Right shoulder", 62, 55),
-        ("Right upper arm", 46, 69),
-        ("Right forearm", 38, 87),
-        ("Right hand", 32, 104),
-        ("Right side of chest", 65, 72),
-        ("Right side of abdomen", 65, 101),
-        ("Right hip", 64, 122),
-        ("Right thigh", 60, 145),
-        ("Right knee", 59, 166),
-        ("Right lower leg", 58, 192),
-        ("Right foot", 50, 216)
-    };
+    private const double BodyViewWidth = 120d;
+    private const double BodyViewHeight = 240d;
+    private const string FrontBodyView = "Front";
+    private const string BackBodyView = "Back";
+    private const string LeftSideBodyView = "Left side";
+    private const string RightSideBodyView = "Right side";
 
     [Inject] private IFamilyStateService FamilyState { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
@@ -104,23 +29,78 @@ public partial class ChildDistinguishingFeatureDetails : EditablePageBase<Data.D
     private string? messageText;
     public override string MenuBarTitle { get; protected set; } = "Distinguishing Feature";
 
-    private static bool IsBodyLocationActivationKey(KeyboardEventArgs args) =>
-        args.Key is "Enter" or " ";
+    private static bool HasBodyLocationInView(Data.DistinguishingFeature feature, string view) =>
+        feature.BodyLocationView == view &&
+        feature.BodyLocationX is double x && double.IsFinite(x) &&
+        feature.BodyLocationY is double y && double.IsFinite(y);
 
-    private void SelectBodyLocationOnKeyDown(KeyboardEventArgs args, string location)
+    private static double GetBodyLocationX(Data.DistinguishingFeature feature) =>
+        Math.Clamp(feature.BodyLocationX!.Value, 0d, 1d) * BodyViewWidth;
+
+    private static double GetBodyLocationY(Data.DistinguishingFeature feature) =>
+        Math.Clamp(feature.BodyLocationY!.Value, 0d, 1d) * BodyViewHeight;
+
+    private void SelectBodyLocation(PointerEventArgs args, string view)
     {
-        if (IsBodyLocationActivationKey(args))
+        if (args.Button != 0)
         {
-            SelectBodyLocation(location);
+            return;
+        }
+
+        var editingObject = PageState.GetStateItem<Data.DistinguishingFeature?>(EditingObjectState).Value;
+        if (editingObject is not null)
+        {
+            SetBodyLocation(editingObject, view, args.OffsetX / BodyViewWidth, args.OffsetY / BodyViewHeight);
         }
     }
 
-    private void SelectBodyLocation(string location)
+    private void AdjustBodyLocation(KeyboardEventArgs args, string view)
+    {
+        if (args.Key is not ("ArrowLeft" or "ArrowRight" or "ArrowUp" or "ArrowDown" or "Enter" or " "))
+        {
+            return;
+        }
+
+        var editingObject = PageState.GetStateItem<Data.DistinguishingFeature?>(EditingObjectState).Value;
+        if (editingObject is null)
+        {
+            return;
+        }
+
+        var sameView = editingObject.BodyLocationView == view &&
+            editingObject.BodyLocationX is double currentX && double.IsFinite(currentX) &&
+            editingObject.BodyLocationY is double currentY && double.IsFinite(currentY);
+        var x = sameView ? Math.Clamp(editingObject.BodyLocationX!.Value, 0d, 1d) : 0.5d;
+        var y = sameView ? Math.Clamp(editingObject.BodyLocationY!.Value, 0d, 1d) : 0.5d;
+
+        switch (args.Key)
+        {
+            case "ArrowLeft": x -= 1d / BodyViewWidth; break;
+            case "ArrowRight": x += 1d / BodyViewWidth; break;
+            case "ArrowUp": y -= 1d / BodyViewHeight; break;
+            case "ArrowDown": y += 1d / BodyViewHeight; break;
+        }
+
+        SetBodyLocation(editingObject, view, x, y);
+    }
+
+    private static void SetBodyLocation(Data.DistinguishingFeature feature, string view, double x, double y)
+    {
+        feature.BodyLocation = null;
+        feature.BodyLocationView = view;
+        feature.BodyLocationX = Math.Clamp(x, 0d, 1d);
+        feature.BodyLocationY = Math.Clamp(y, 0d, 1d);
+    }
+
+    private void ClearBodyLocation()
     {
         var editingObject = PageState.GetStateItem<Data.DistinguishingFeature?>(EditingObjectState).Value;
         if (editingObject is not null)
         {
-            editingObject.BodyLocation = location;
+            editingObject.BodyLocation = null;
+            editingObject.BodyLocationView = null;
+            editingObject.BodyLocationX = null;
+            editingObject.BodyLocationY = null;
         }
     }
 

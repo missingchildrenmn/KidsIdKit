@@ -74,6 +74,29 @@ public class ChildPdfRendererTests
     }
 
     [Fact]
+    public void RenderChildToPdf_WithFreeformBodyLocation_IncludesViewAndCoordinates()
+    {
+        var child = CreateChild();
+        child.DistinguishingFeatures.Add(new DistinguishingFeature
+        {
+            Description = "Birthmark",
+            BodyLocationView = "Front",
+            BodyLocationX = 0.45,
+            BodyLocationY = 0.62
+        });
+
+        var result = _renderer.RenderChildToPdf(child);
+        using var pdf = new PdfDocument(new PdfReader(new MemoryStream(result)));
+        var pageText = PdfTextExtractor.GetTextFromPage(pdf.GetFirstPage());
+
+        Assert.Contains("Front view", pageText);
+        Assert.Contains("45", pageText);
+        Assert.Contains("across", pageText);
+        Assert.Contains("62", pageText);
+        Assert.Contains("down", pageText);
+    }
+
+    [Fact]
     public void RenderChildToPdf_WithBrandedPlatforms_RendersBadgesWithoutError()
     {
         // Covers each branch of the brand badge rendering: a solid brand color
