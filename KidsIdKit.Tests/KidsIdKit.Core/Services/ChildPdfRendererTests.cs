@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using iText.Kernel.Pdf;
 using iText.Kernel.Pdf.Annot;
+using iText.Kernel.Pdf.Canvas.Parser;
 using KidsIdKit.Core.Data;
 using KidsIdKit.Core.Services;
 using Xunit;
@@ -56,13 +57,20 @@ public class ChildPdfRendererTests
     }
 
     [Fact]
-    public void RenderChildToPdf_WithNoSocialMediaAccounts_ProducesPdf()
+    public void RenderChildToPdf_WithDistinguishingFeatureLocation_IncludesLocation()
     {
         var child = CreateChild();
+        child.DistinguishingFeatures.Add(new DistinguishingFeature
+        {
+            Description = "Birthmark",
+            BodyLocation = "Front right thigh"
+        });
 
         var result = _renderer.RenderChildToPdf(child);
+        using var pdf = new PdfDocument(new PdfReader(new MemoryStream(result)));
+        var pageText = PdfTextExtractor.GetTextFromPage(pdf.GetFirstPage());
 
-        AssertIsPdf(result);
+        Assert.Contains("Front right thigh", pageText);
     }
 
     [Fact]

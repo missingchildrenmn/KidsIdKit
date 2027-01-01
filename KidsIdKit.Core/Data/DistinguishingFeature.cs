@@ -10,6 +10,9 @@ public class DistinguishingFeature
     [Display(Name = "Description")]
     public string? Description { get; set; }
 
+    [Display(Name = "Body location")]
+    public string? BodyLocation { get; set; }
+
     [Display(Name = "Photo")]
     public Photo Photo { get; set; } = new();
 }

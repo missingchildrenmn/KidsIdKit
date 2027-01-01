@@ -3,11 +3,60 @@ using KidsIdKit.Core.Pages.SocialMediaAccounts;
 using KidsIdKit.Core.Services;
 using KidsIdKit.Core.SharedComponents;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace KidsIdKit.Core.Pages.DistinguishingFeatures;
 
 public partial class ChildDistinguishingFeatureDetails : EditablePageBase<Data.DistinguishingFeature>
 {
+    private static readonly (string Name, int X, int Y)[] FrontBodyLocations =
+    {
+        ("Front of head", 60, 24),
+        ("Front of neck", 60, 43),
+        ("Front right shoulder", 43, 52),
+        ("Front left shoulder", 77, 52),
+        ("Front right upper arm", 34, 66),
+        ("Front left upper arm", 86, 66),
+        ("Front right forearm", 28, 83),
+        ("Front left forearm", 92, 83),
+        ("Front right hand", 24, 98),
+        ("Front left hand", 96, 98),
+        ("Front chest", 60, 65),
+        ("Front abdomen", 60, 91),
+        ("Front right thigh", 52, 132),
+        ("Front left thigh", 68, 132),
+        ("Front right knee", 49, 157),
+        ("Front left knee", 71, 157),
+        ("Front right lower leg", 47, 185),
+        ("Front left lower leg", 73, 185),
+        ("Front right foot", 45, 212),
+        ("Front left foot", 75, 212)
+    };
+
+    private static readonly (string Name, int X, int Y)[] BackBodyLocations =
+    {
+        ("Back of head", 60, 24),
+        ("Back of neck", 60, 43),
+        ("Back right shoulder", 77, 52),
+        ("Back left shoulder", 43, 52),
+        ("Back right upper arm", 86, 66),
+        ("Back left upper arm", 34, 66),
+        ("Back right forearm", 92, 83),
+        ("Back left forearm", 28, 83),
+        ("Back right hand", 96, 98),
+        ("Back left hand", 24, 98),
+        ("Upper back", 60, 65),
+        ("Lower back", 60, 91),
+        ("Back right thigh", 68, 132),
+        ("Back left thigh", 52, 132),
+        ("Back right knee", 71, 157),
+        ("Back left knee", 49, 157),
+        ("Back right calf", 73, 185),
+        ("Back left calf", 47, 185),
+        ("Back right heel", 75, 212),
+        ("Back left heel", 45, 212)
+    };
+
     [Inject] private IFamilyStateService FamilyState { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
 
@@ -20,6 +69,26 @@ public partial class ChildDistinguishingFeatureDetails : EditablePageBase<Data.D
     private bool SelectingImage;
     private string? messageText;
     public override string MenuBarTitle { get; protected set; } = "Distinguishing Feature";
+
+    private static bool IsBodyLocationActivationKey(KeyboardEventArgs args) =>
+        args.Key is "Enter" or " ";
+
+    private void SelectBodyLocationOnKeyDown(KeyboardEventArgs args, string location)
+    {
+        if (IsBodyLocationActivationKey(args))
+        {
+            SelectBodyLocation(location);
+        }
+    }
+
+    private void SelectBodyLocation(string location)
+    {
+        var editingObject = PageState.GetStateItem<Data.DistinguishingFeature?>(EditingObjectState).Value;
+        if (editingObject is not null)
+        {
+            editingObject.BodyLocation = location;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {

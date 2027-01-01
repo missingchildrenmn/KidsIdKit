@@ -38,6 +38,43 @@ else
             <ion-grid>
                 <EditTextRow @bind-Value="editingObject!.Description" />
             </ion-grid>
+            <section aria-labelledby="body-location-title" style="margin: 1rem 0;">
+                <h4 id="body-location-title">Body location (optional)</h4>
+                <p>Tap a marker to note where this feature is located. Left and right refer to the child's body.</p>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;">
+                    <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
+                        <strong>Front</strong>
+                        <svg viewBox="0 0 120 240" role="group" aria-label="Front of body; select a location" style="display: block; width: 100%; height: auto; touch-action: manipulation;">
+                            <circle cx="60" cy="24" r="12" fill="#e9ecef" stroke="#495057" stroke-width="2" />
+                            <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
+                            @foreach (var location in FrontBodyLocations)
+                            {
+                                <circle cx="@location.X" cy="@location.Y" r="8" fill="@(editingObject.BodyLocation == location.Name ? "#70af6d" : "#ffffff")" stroke="#145c6c" stroke-width="2" role="button" tabindex="0" aria-label="@location.Name" aria-pressed="@(editingObject.BodyLocation == location.Name)" @onclick="() => SelectBodyLocation(location.Name)" @onkeydown="args => SelectBodyLocationOnKeyDown(args, location.Name)">
+                                    <title>@location.Name</title>
+                                </circle>
+                            }
+                        </svg>
+                    </div>
+                    <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
+                        <strong>Back</strong>
+                        <svg viewBox="0 0 120 240" role="group" aria-label="Back of body; select a location" style="display: block; width: 100%; height: auto; touch-action: manipulation;">
+                            <circle cx="60" cy="24" r="12" fill="#e9ecef" stroke="#495057" stroke-width="2" />
+                            <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
+                            @foreach (var location in BackBodyLocations)
+                            {
+                                <circle cx="@location.X" cy="@location.Y" r="8" fill="@(editingObject.BodyLocation == location.Name ? "#70af6d" : "#ffffff")" stroke="#145c6c" stroke-width="2" role="button" tabindex="0" aria-label="@location.Name" aria-pressed="@(editingObject.BodyLocation == location.Name)" @onclick="() => SelectBodyLocation(location.Name)" @onkeydown="args => SelectBodyLocationOnKeyDown(args, location.Name)">
+                                    <title>@location.Name</title>
+                                </circle>
+                            }
+                        </svg>
+                    </div>
+                </div>
+                <p aria-live="polite">Selected location: @(string.IsNullOrWhiteSpace(editingObject.BodyLocation) ? "None" : editingObject.BodyLocation)</p>
+                @if (!string.IsNullOrWhiteSpace(editingObject.BodyLocation))
+                {
+                    <ion-button type="button" fill="clear" size="small" @onclick="() => editingObject.BodyLocation = null">Clear location</ion-button>
+                }
+            </section>
             <PhotoPicker @bind-Photo="editingObject!.Photo"
                          @bind-IsSelecting="SelectingImage"
                          AltText="Photo of child" />
