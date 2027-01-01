@@ -151,14 +151,6 @@ jobs:
           github.event_name != 'workflow_dispatch' ||
           contains(fromJSON('["iOS","both"]'), github.event.inputs.buildOS)
 
-      - name: 🕒 Synchronize runner clock for code signing
-        run: |
-          sudo sntp -sS time.apple.com
-          date -u
-        if: |
-          github.event_name != 'workflow_dispatch' ||
-          contains(fromJSON('["iOS","both"]'), github.event.inputs.buildOS)
-
       - name: Build iOS project 🔨
         run: >
           dotnet publish $ProjectFile 
