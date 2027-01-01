@@ -42,9 +42,9 @@ else
             <ion-card-content>
                 <ion-text>
                     <p>@distinguishingFeature.Description</p>
-                    @if (!string.IsNullOrWhiteSpace(distinguishingFeature.GetBodyLocationDisplay()))
+                    @if (!string.IsNullOrWhiteSpace(distinguishingFeature.GetBodyLocationSummary()))
                     {
-                        <p><strong>Location:</strong> @distinguishingFeature.GetBodyLocationDisplay()</p>
+                        <p><strong>Location:</strong> @distinguishingFeature.GetBodyLocationSummary()</p>
                     }
                 </ion-text>
 

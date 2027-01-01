@@ -68,28 +68,43 @@ public class ChildPdfRendererTests
 
         var result = _renderer.RenderChildToPdf(child);
         using var pdf = new PdfDocument(new PdfReader(new MemoryStream(result)));
-        var pageText = PdfTextExtractor.GetTextFromPage(pdf.GetFirstPage());
+        var extractedText = new StringBuilder();
+        for (var pageNumber = 1; pageNumber <= pdf.GetNumberOfPages(); pageNumber++)
+        {
+            extractedText.Append(PdfTextExtractor.GetTextFromPage(pdf.GetPage(pageNumber))).Append(' ');
+        }
+        var pageText = string.Join(" ", extractedText.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
         Assert.Contains("Front right thigh", pageText);
+        Assert.Contains("Front view", pageText);
     }
 
-    [Fact]
-    public void RenderChildToPdf_WithFreeformBodyLocation_IncludesViewAndCoordinates()
+    [Theory]
+    [InlineData("Front")]
+    [InlineData("Back")]
+    [InlineData("Right side")]
+    [InlineData("Left side")]
+    public void RenderChildToPdf_WithFreeformBodyLocation_IncludesViewAndCoordinates(string view)
     {
         var child = CreateChild();
         child.DistinguishingFeatures.Add(new DistinguishingFeature
         {
             Description = "Birthmark",
-            BodyLocationView = "Front",
+            BodyLocationView = view,
             BodyLocationX = 0.45,
             BodyLocationY = 0.62
         });
 
         var result = _renderer.RenderChildToPdf(child);
         using var pdf = new PdfDocument(new PdfReader(new MemoryStream(result)));
-        var pageText = PdfTextExtractor.GetTextFromPage(pdf.GetFirstPage());
+        var extractedText = new StringBuilder();
+        for (var pageNumber = 1; pageNumber <= pdf.GetNumberOfPages(); pageNumber++)
+        {
+            extractedText.Append(PdfTextExtractor.GetTextFromPage(pdf.GetPage(pageNumber))).Append(' ');
+        }
+        var pageText = string.Join(" ", extractedText.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
-        Assert.Contains("Front view", pageText);
+        Assert.Contains($"{view} view", pageText);
         Assert.Contains("45", pageText);
         Assert.Contains("across", pageText);
         Assert.Contains("62", pageText);

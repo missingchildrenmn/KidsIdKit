@@ -141,10 +141,11 @@ public class ChildPdfRenderer : IChildPdfRenderer
             return;
         }
 
-        var table = CreateTable(new float[] { 3f, 2f, 5f }, boldFont, "Description", "Location", "Photo");
+        var table = CreateTable(new float[] { 3f, 2.5f, 2.5f, 4.5f }, boldFont, "Description", "View", "Location", "Photo");
         foreach (var feature in child.DistinguishingFeatures)
         {
             table.AddCell(CreateTextCell(feature.Description ?? NotSpecified));
+            table.AddCell(CreateTextCell(feature.GetBodyLocationViewDisplay() ?? NotSpecified));
             table.AddCell(CreateTextCell(feature.GetBodyLocationDisplay() ?? NotSpecified));
             var photo = TryCreateImage(feature.Photo?.ImageSource);
             table.AddCell(photo != null ? new Cell().Add(photo) : CreateTextCell(NotSpecified));
