@@ -109,6 +109,8 @@ public class ChildPdfRendererTests
         Assert.Contains("across", pageText);
         Assert.Contains("62", pageText);
         Assert.Contains("down", pageText);
+        var streams = GetXObjectContentStreams(result);
+        Assert.Contains(streams, stream => stream.Contains("0.87451 0.51373 0.09804 rg"));
     }
 
     [Fact]
