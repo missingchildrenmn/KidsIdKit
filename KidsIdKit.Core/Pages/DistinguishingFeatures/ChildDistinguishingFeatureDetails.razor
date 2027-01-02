@@ -39,76 +39,64 @@ else
                 <EditTextRow @bind-Value="editingObject!.Description" />
             </ion-grid>
             <section aria-labelledby="body-location-title" style="margin: 1rem 0;">
+                <style>
+                    .body-3d-selector { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+                    .body-3d-stage { position: relative; width: 180px; height: 360px; overflow: hidden; border-radius: 90px; background: radial-gradient(ellipse at center, #f8f9fa 0%, #e9ecef 68%, #dee2e6 100%); perspective: 700px; touch-action: manipulation; cursor: crosshair; }
+                    .body-3d-avatar { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: center; transition: transform 450ms ease; pointer-events: none; }
+                    .body-3d-part { position: absolute; display: block; background: linear-gradient(110deg, #adb5bd, #f1f3f5 45%, #adb5bd); border: 1px solid #6c757d; box-shadow: inset 0 0 8px #6c757d66, 2px 3px 4px #343a4033; }
+                    .body-3d-head { top: 6%; left: 39%; width: 22%; height: 12%; border-radius: 50%; }
+                    .body-3d-neck { top: 17%; left: 44%; width: 12%; height: 7%; border-radius: 35%; }
+                    .body-3d-torso { top: 22%; left: 31%; width: 38%; height: 28%; border-radius: 42% 42% 30% 30%; }
+                    .body-3d-pelvis { top: 47%; left: 36%; width: 28%; height: 11%; border-radius: 35% 35% 45% 45%; }
+                    .body-3d-arm { top: 25%; width: 13%; height: 29%; border-radius: 45%; transform-origin: top center; }
+                    .body-3d-arm-left { left: 20%; transform: rotate(9deg); }
+                    .body-3d-arm-right { right: 20%; transform: rotate(-9deg); }
+                    .body-3d-leg { top: 54%; width: 16%; height: 35%; border-radius: 38% 38% 28% 28%; }
+                    .body-3d-leg-left { left: 33%; transform: rotate(2deg); }
+                    .body-3d-leg-right { right: 33%; transform: rotate(-2deg); }
+                    .body-3d-foot { top: 86%; width: 20%; height: 7%; border-radius: 55% 25% 35% 35%; }
+                    .body-3d-foot-left { left: 27%; }
+                    .body-3d-foot-right { right: 27%; transform: scaleX(-1); }
+                    .body-3d-backline { display: none; position: absolute; top: 25%; left: 49%; height: 31%; border-left: 2px dotted #6c757d; }
+                    .body-3d-avatar--Back .body-3d-backline { display: block; }
+                    .body-3d-eye { position: absolute; top: 11%; width: 3px; height: 3px; border-radius: 50%; background: #495057; }
+                    .body-3d-eye-left { left: 45%; }
+                    .body-3d-eye-right { right: 45%; }
+                    .body-3d-avatar--Back .body-3d-eye { display: none; }
+                    .body-3d-marker { position: absolute; z-index: 2; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #df8319; border: 2px solid #212121; box-shadow: 0 0 0 2px #fff9; pointer-events: none; }
+                    .body-3d-controls { display: flex; align-items: center; gap: 1rem; }
+                    .body-3d-controls button { min-width: 44px; min-height: 44px; font-size: 1.25rem; }
+                    .body-3d-stage:focus-visible { outline: 3px solid #3880ff; outline-offset: 3px; }
+                    @@media (prefers-reduced-motion: reduce) { .body-3d-avatar { transition: none; } }
+                </style>
                 <h4 id="body-location-title">Body location (optional)</h4>
-                <p>Tap anywhere on a body shape to place the marker. Left and right refer to the child's body. On a keyboard, focus a view and use the arrow keys to position the marker.</p>
-                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;">
-                    <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
-                        <strong>Front</strong>
-                        <svg viewBox="0 0 120 240" role="group" aria-label="Front of body" style="display: block; width: 120px; height: 240px; margin: 0 auto; touch-action: manipulation;">
-                            <defs>
-                                <clipPath id="front-body-clip">
-                                    <circle cx="60" cy="24" r="12" />
-                                    <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" />
-                                </clipPath>
-                            </defs>
-                            <circle cx="60" cy="24" r="12" fill="#e9ecef" stroke="#495057" stroke-width="2" />
-                            <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
-                            <rect x="0" y="0" width="120" height="240" fill="transparent" clip-path="url(#front-body-clip)" pointer-events="all" role="button" tabindex="0" aria-label="Front view. Tap to place a marker; use arrow keys to position it." aria-pressed="@HasBodyLocationInView(editingObject, FrontBodyView)" @onpointerdown="args => SelectBodyLocation(args, FrontBodyView)" @onkeydown="args => AdjustBodyLocation(args, FrontBodyView)" />
-                            @if (HasBodyLocationInView(editingObject, FrontBodyView))
-                            {
-                                <circle cx="@GetBodyLocationX(editingObject)" cy="@GetBodyLocationY(editingObject)" r="5" fill="#df8319" stroke="#212121" stroke-width="2" pointer-events="none" />
-                            }
-                        </svg>
+                <p>Rotate the 3D body with the controls, then tap it to place the marker. Left and right refer to the child's body. Use the arrow keys to fine-tune the marker.</p>
+                <div class="body-3d-selector">
+                    <div class="body-3d-controls">
+                        <button type="button" aria-label="Rotate body left" @onclick="() => RotateBody(-90)">↶</button>
+                        <strong aria-live="polite">@GetCurrentBodyView()</strong>
+                        <button type="button" aria-label="Rotate body right" @onclick="() => RotateBody(90)">↷</button>
                     </div>
-                    <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
-                        <strong>Back</strong>
-                        <svg viewBox="0 0 120 240" role="group" aria-label="Back of body" style="display: block; width: 120px; height: 240px; margin: 0 auto; touch-action: manipulation;">
-                            <defs>
-                                <clipPath id="back-body-clip">
-                                    <circle cx="60" cy="24" r="12" />
-                                    <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" />
-                                </clipPath>
-                            </defs>
-                            <circle cx="60" cy="24" r="12" fill="#e9ecef" stroke="#495057" stroke-width="2" />
-                            <path d="M48 43 Q60 39 72 43 L82 50 L94 81 Q97 87 92 90 L84 91 L78 70 L79 106 Q79 114 72 118 L77 155 L80 205 Q80 213 74 214 L69 213 L61 160 L59 160 L51 213 L46 214 Q40 213 40 205 L43 155 L48 118 Q41 114 41 106 L42 70 L36 91 L28 90 Q23 87 26 81 L38 50 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
-                            <rect x="0" y="0" width="120" height="240" fill="transparent" clip-path="url(#back-body-clip)" pointer-events="all" role="button" tabindex="0" aria-label="Back view. Tap to place a marker; use arrow keys to position it." aria-pressed="@HasBodyLocationInView(editingObject, BackBodyView)" @onpointerdown="args => SelectBodyLocation(args, BackBodyView)" @onkeydown="args => AdjustBodyLocation(args, BackBodyView)" />
-                            @if (HasBodyLocationInView(editingObject, BackBodyView))
+                    <div class="body-3d-stage" role="button" aria-label="Rotatable body model. Tap to place the marker." aria-pressed="@(editingObject.BodyLocationX.HasValue && editingObject.BodyLocationY.HasValue)" tabindex="0" @onpointerdown="SelectBodyLocation" @onkeydown="AdjustBodyLocation" @onkeydown:preventDefault="true">
+                        <div class="body-3d-avatar @GetAvatarViewClass()" style="transform: @GetAvatarTransform();">
+                            <span class="body-3d-part body-3d-head"></span>
+                            <span class="body-3d-part body-3d-neck"></span>
+                            <span class="body-3d-part body-3d-torso"></span>
+                            <span class="body-3d-part body-3d-pelvis"></span>
+                            <span class="body-3d-part body-3d-arm body-3d-arm-left"></span>
+                            <span class="body-3d-part body-3d-arm body-3d-arm-right"></span>
+                            <span class="body-3d-part body-3d-leg body-3d-leg-left"></span>
+                            <span class="body-3d-part body-3d-leg body-3d-leg-right"></span>
+                            <span class="body-3d-part body-3d-foot body-3d-foot-left"></span>
+                            <span class="body-3d-part body-3d-foot body-3d-foot-right"></span>
+                            <span class="body-3d-backline"></span>
+                            <span class="body-3d-eye body-3d-eye-left"></span>
+                            <span class="body-3d-eye body-3d-eye-right"></span>
+                            @if (HasBodyLocationInCurrentView(editingObject))
                             {
-                                <circle cx="@GetBodyLocationX(editingObject)" cy="@GetBodyLocationY(editingObject)" r="5" fill="#df8319" stroke="#212121" stroke-width="2" pointer-events="none" />
+                                <span class="body-3d-marker" style="left: @GetBodyLocationXPercent(editingObject); top: @GetBodyLocationYPercent(editingObject);" aria-hidden="true"></span>
                             }
-                        </svg>
-                    </div>
-                    <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
-                        <strong>Left side</strong>
-                        <svg viewBox="0 0 120 240" role="group" aria-label="Left side of body" style="display: block; width: 120px; height: 240px; margin: 0 auto; touch-action: manipulation;">
-                            <defs>
-                                <clipPath id="left-side-body-clip">
-                                    <path d="M52 13 Q40 17 42 32 L47 39 L45 47 L51 51 L52 59 Q43 62 39 72 L40 110 Q42 119 51 122 L50 154 L44 206 Q43 215 51 216 L57 214 L63 164 L67 164 L72 214 Q80 218 83 211 L81 157 L77 119 Q84 111 82 92 L79 66 Q74 57 64 54 L66 43 Q74 36 70 23 Q67 14 52 13 Z" />
-                                </clipPath>
-                            </defs>
-                            <path d="M52 13 Q40 17 42 32 L47 39 L45 47 L51 51 L52 59 Q43 62 39 72 L40 110 Q42 119 51 122 L50 154 L44 206 Q43 215 51 216 L57 214 L63 164 L67 164 L72 214 Q80 218 83 211 L81 157 L77 119 Q84 111 82 92 L79 66 Q74 57 64 54 L66 43 Q74 36 70 23 Q67 14 52 13 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
-                            <rect x="0" y="0" width="120" height="240" fill="transparent" clip-path="url(#left-side-body-clip)" pointer-events="all" role="button" tabindex="0" aria-label="Left-side view. Tap to place a marker; use arrow keys to position it." aria-pressed="@HasBodyLocationInView(editingObject, LeftSideBodyView)" @onpointerdown="args => SelectBodyLocation(args, LeftSideBodyView)" @onkeydown="args => AdjustBodyLocation(args, LeftSideBodyView)" />
-                            @if (HasBodyLocationInView(editingObject, LeftSideBodyView))
-                            {
-                                <circle cx="@GetBodyLocationX(editingObject)" cy="@GetBodyLocationY(editingObject)" r="5" fill="#df8319" stroke="#212121" stroke-width="2" pointer-events="none" />
-                            }
-                        </svg>
-                    </div>
-                    <div style="width: min(46%, 220px); min-width: 145px; text-align: center;">
-                        <strong>Right side</strong>
-                        <svg viewBox="0 0 120 240" role="group" aria-label="Right side of body" style="display: block; width: 120px; height: 240px; margin: 0 auto; touch-action: manipulation;">
-                            <defs>
-                                <clipPath id="right-side-body-clip">
-                                    <path d="M68 13 Q80 17 78 32 L73 39 L75 47 L69 51 L68 59 Q77 62 81 72 L80 110 Q78 119 69 122 L70 154 L76 206 Q77 215 69 216 L63 214 L57 164 L53 164 L48 214 Q40 218 37 211 L39 157 L43 119 Q36 111 38 92 L41 66 Q46 57 56 54 L54 43 Q46 36 50 23 Q53 14 68 13 Z" />
-                                </clipPath>
-                            </defs>
-                            <path d="M68 13 Q80 17 78 32 L73 39 L75 47 L69 51 L68 59 Q77 62 81 72 L80 110 Q78 119 69 122 L70 154 L76 206 Q77 215 69 216 L63 214 L57 164 L53 164 L48 214 Q40 218 37 211 L39 157 L43 119 Q36 111 38 92 L41 66 Q46 57 56 54 L54 43 Q46 36 50 23 Q53 14 68 13 Z" fill="#e9ecef" stroke="#495057" stroke-width="2" stroke-linejoin="round" />
-                            <rect x="0" y="0" width="120" height="240" fill="transparent" clip-path="url(#right-side-body-clip)" pointer-events="all" role="button" tabindex="0" aria-label="Right-side view. Tap to place a marker; use arrow keys to position it." aria-pressed="@HasBodyLocationInView(editingObject, RightSideBodyView)" @onpointerdown="args => SelectBodyLocation(args, RightSideBodyView)" @onkeydown="args => AdjustBodyLocation(args, RightSideBodyView)" />
-                            @if (HasBodyLocationInView(editingObject, RightSideBodyView))
-                            {
-                                <circle cx="@GetBodyLocationX(editingObject)" cy="@GetBodyLocationY(editingObject)" r="5" fill="#df8319" stroke="#212121" stroke-width="2" pointer-events="none" />
-                            }
-                        </svg>
+                        </div>
                     </div>
                 </div>
                 @{
